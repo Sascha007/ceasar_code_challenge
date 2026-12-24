@@ -19,13 +19,12 @@ class TeamFactory extends Factory
      */
     public function definition(): array
     {
-        $displayName = fake()->words(2, true);
-        $uniqueId = substr(uniqid(), -8);
+        $displayName = fake()->company();
 
         return [
             'competition_id' => Competition::factory(),
-            'slug' => Str::slug($displayName).'-'.$uniqueId,
-            'display_name' => ucfirst($displayName),
+            'slug' => Str::slug($displayName).'-'.fake()->unique()->numberBetween(1, 9999),
+            'display_name' => $displayName,
             'ready_at' => null,
             'solved_at' => null,
             'attempts' => 0,
@@ -48,7 +47,7 @@ class TeamFactory extends Factory
     public function solved(): static
     {
         return $this->state(fn (array $attributes) => [
-            'ready_at' => now()->subMinutes(10),
+            'ready_at' => now()->subHour(),
             'solved_at' => now(),
             'attempts' => fake()->numberBetween(1, 5),
         ]);
