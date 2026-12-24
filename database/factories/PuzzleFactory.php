@@ -20,19 +20,52 @@ class PuzzleFactory extends Factory
      */
     public function definition(): array
     {
-        $plaintext = fake()->sentence(5);
+        $plaintext = fake()->sentence();
         $shift = fake()->numberBetween(1, 25);
         $caesarService = new CaesarService;
+        $ciphertext = $caesarService->encode($plaintext, $shift);
 
         return [
             'competition_id' => Competition::factory(),
-            'team_id' => null,
+            'team_id' => Team::factory(),
             'plaintext' => $plaintext,
-            'ciphertext' => $caesarService->encode($plaintext, $shift),
+            'ciphertext' => $ciphertext,
             'shift' => $shift,
             'difficulty' => fake()->randomElement([Puzzle::DIFFICULTY_EASY, Puzzle::DIFFICULTY_MEDIUM, Puzzle::DIFFICULTY_HARD]),
             'points' => fake()->randomElement([50, 100, 150, 200]),
         ];
+    }
+
+    /**
+     * Indicate that the puzzle has a specific plaintext.
+     */
+    public function withPlaintext(string $plaintext): static
+    {
+        return $this->state(function (array $attributes) use ($plaintext) {
+            $caesarService = new CaesarService;
+            $ciphertext = $caesarService->encode($plaintext, $attributes['shift']);
+
+            return [
+                'plaintext' => $plaintext,
+                'ciphertext' => $ciphertext,
+            ];
+        });
+    }
+
+    /**
+     * Indicate that the puzzle has a specific shift value.
+     */
+    public function withShift(int $shift): static
+    {
+        return $this->state(function (array $attributes) use ($shift) {
+            $caesarService = new CaesarService;
+            $ciphertext = $caesarService->encode($attributes['plaintext'], $shift);
+
+            return [
+                'shift' => $shift,
+                'ciphertext' => $ciphertext,
+            ];
+        });
     }
 
     /**
@@ -44,35 +77,5 @@ class PuzzleFactory extends Factory
             'team_id' => $team->id,
             'competition_id' => $team->competition_id,
         ]);
-    }
-
-    /**
-     * Create a puzzle with a specific shift value.
-     */
-    public function withShift(int $shift): static
-    {
-        return $this->state(function (array $attributes) use ($shift) {
-            $caesarService = new CaesarService;
-
-            return [
-                'shift' => $shift,
-                'ciphertext' => $caesarService->encode($attributes['plaintext'], $shift),
-            ];
-        });
-    }
-
-    /**
-     * Create a puzzle with specific plaintext.
-     */
-    public function withPlaintext(string $plaintext): static
-    {
-        return $this->state(function (array $attributes) use ($plaintext) {
-            $caesarService = new CaesarService;
-
-            return [
-                'plaintext' => $plaintext,
-                'ciphertext' => $caesarService->encode($plaintext, $attributes['shift']),
-            ];
-        });
     }
 }

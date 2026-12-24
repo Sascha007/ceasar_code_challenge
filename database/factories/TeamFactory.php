@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Competition;
 use App\Models\Team;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Team>
@@ -18,10 +19,12 @@ class TeamFactory extends Factory
      */
     public function definition(): array
     {
+        $displayName = fake()->company();
+
         return [
             'competition_id' => Competition::factory(),
-            'slug' => fake()->unique()->slug(2),
-            'display_name' => fake()->words(2, true),
+            'slug' => Str::slug($displayName).'-'.fake()->unique()->numberBetween(1, 9999),
+            'display_name' => $displayName,
             'ready_at' => null,
             'solved_at' => null,
             'attempts' => 0,
@@ -44,9 +47,9 @@ class TeamFactory extends Factory
     public function solved(): static
     {
         return $this->state(fn (array $attributes) => [
-            'ready_at' => now()->subMinutes(30),
+            'ready_at' => now()->subHour(),
             'solved_at' => now(),
-            'attempts' => fake()->numberBetween(1, 10),
+            'attempts' => fake()->numberBetween(1, 5),
         ]);
     }
 

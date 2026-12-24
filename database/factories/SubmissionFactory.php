@@ -21,7 +21,7 @@ class SubmissionFactory extends Factory
         return [
             'team_id' => Team::factory(),
             'content' => fake()->sentence(),
-            'is_correct' => false,
+            'is_correct' => fake()->boolean(),
         ];
     }
 
