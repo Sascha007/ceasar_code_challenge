@@ -31,6 +31,8 @@ class PuzzleFactory extends Factory
             'plaintext' => $plaintext,
             'ciphertext' => $ciphertext,
             'shift' => $shift,
+            'difficulty' => fake()->randomElement([Puzzle::DIFFICULTY_EASY, Puzzle::DIFFICULTY_MEDIUM, Puzzle::DIFFICULTY_HARD]),
+            'points' => fake()->randomElement([50, 100, 150, 200]),
         ];
     }
 
@@ -64,5 +66,16 @@ class PuzzleFactory extends Factory
                 'ciphertext' => $ciphertext,
             ];
         });
+    }
+
+    /**
+     * Indicate that the puzzle is assigned to a team.
+     */
+    public function forTeam(Team $team): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'team_id' => $team->id,
+            'competition_id' => $team->competition_id,
+        ]);
     }
 }
