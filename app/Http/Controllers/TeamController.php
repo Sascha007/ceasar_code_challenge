@@ -14,7 +14,30 @@ class TeamController extends Controller
     {
         $team->load(['competition', 'puzzle']);
 
+        // Die View serialisiert das Team per @json – Lösung und Verschiebung
+        // dürfen nicht im Quelltext der Seite landen.
+        $team->puzzle?->makeHidden(['plaintext', 'shift']);
+
         return view('team.show', compact('team'));
+    }
+
+    /**
+     * Mark the team as ready.
+     */
+    public function ready(Team $team)
+    {
+        $team->load('competition');
+
+        if (! $team->markReady()) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'Team konnte nicht als bereit markiert werden.',
+            ]);
+        }
+
+        return response()->json([
+            'status' => 'success',
+        ]);
     }
 
     /**
