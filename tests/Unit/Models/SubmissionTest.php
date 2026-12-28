@@ -2,6 +2,7 @@
 
 namespace Tests\Unit\Models;
 
+use App\Models\Puzzle;
 use App\Models\Submission;
 use App\Models\Team;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -94,5 +95,13 @@ class SubmissionTest extends TestCase
         $submission = Submission::factory()->incorrect()->create();
 
         $this->assertFalse($submission->is_correct);
+    }
+
+    public function test_submission_belongs_to_puzzle(): void
+    {
+        $puzzle = Puzzle::factory()->create();
+        $submission = Submission::factory()->create(['puzzle_id' => $puzzle->id]);
+
+        $this->assertEquals($puzzle->id, $submission->puzzle->id);
     }
 }

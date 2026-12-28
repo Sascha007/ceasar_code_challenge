@@ -133,4 +133,30 @@ class PuzzleTest extends TestCase
 
         $this->assertEquals($originalCiphertext, $puzzle->ciphertext);
     }
+
+    public function test_puzzle_can_be_assigned_to_team(): void
+    {
+        $team = Team::factory()->create();
+        $puzzle = Puzzle::factory()->forTeam($team)->create();
+
+        $this->assertEquals($team->id, $puzzle->team->id);
+    }
+
+    public function test_puzzle_has_difficulty_levels(): void
+    {
+        $easyPuzzle = Puzzle::factory()->create(['difficulty' => Puzzle::DIFFICULTY_EASY]);
+        $mediumPuzzle = Puzzle::factory()->create(['difficulty' => Puzzle::DIFFICULTY_MEDIUM]);
+        $hardPuzzle = Puzzle::factory()->create(['difficulty' => Puzzle::DIFFICULTY_HARD]);
+
+        $this->assertEquals(Puzzle::DIFFICULTY_EASY, $easyPuzzle->difficulty);
+        $this->assertEquals(Puzzle::DIFFICULTY_MEDIUM, $mediumPuzzle->difficulty);
+        $this->assertEquals(Puzzle::DIFFICULTY_HARD, $hardPuzzle->difficulty);
+    }
+
+    public function test_puzzle_has_points_system(): void
+    {
+        $puzzle = Puzzle::factory()->create(['points' => 150]);
+
+        $this->assertEquals(150, $puzzle->points);
+    }
 }

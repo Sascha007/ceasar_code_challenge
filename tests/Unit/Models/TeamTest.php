@@ -210,4 +210,82 @@ class TeamTest extends TestCase
 
         $this->assertFalse($result);
     }
+
+    public function test_team_rate_limiting_allows_submissions_within_limit(): void
+    {
+        $competition = Competition::factory()->running()->create();
+        $team = Team::factory()->create(['competition_id' => $competition->id]);
+        $puzzle = Puzzle::factory()->forTeam($team)->create();
+
+        // Create 3 submissions (less than default limit of 5)
+        for ($i = 0; $i < 3; $i++) {
+            $team->submissions()->create([
+                'puzzle_id' => $puzzle->id,
+                'content' => "Attempt $i",
+                'is_correct' => false,
+            ]);
+        }
+
+        $this->assertFalse($team->isRateLimited());
+    }
+
+    public function test_team_rate_limiting_blocks_excessive_submissions(): void
+    {
+        $competition = Competition::factory()->running()->create();
+        $team = Team::factory()->create(['competition_id' => $competition->id]);
+        $puzzle = Puzzle::factory()->forTeam($team)->create();
+
+        // Create 5 submissions (equal to default limit)
+        for ($i = 0; $i < 5; $i++) {
+            $team->submissions()->create([
+                'puzzle_id' => $puzzle->id,
+                'content' => "Attempt $i",
+                'is_correct' => false,
+            ]);
+        }
+
+        $this->assertTrue($team->isRateLimited());
+    }
+
+    public function test_team_rate_limiting_respects_time_decay(): void
+    {
+        $competition = Competition::factory()->running()->create();
+        $team = Team::factory()->create(['competition_id' => $competition->id]);
+        $puzzle = Puzzle::factory()->forTeam($team)->create();
+
+        // Create 5 old submissions (more than 2 minutes ago)
+        for ($i = 0; $i < 5; $i++) {
+            $submission = $team->submissions()->create([
+                'puzzle_id' => $puzzle->id,
+                'content' => "Old Attempt $i",
+                'is_correct' => false,
+            ]);
+            $submission->created_at = now()->subMinutes(3);
+            $submission->save();
+        }
+
+        // Should not be rate limited as submissions are old
+        $this->assertFalse($team->isRateLimited());
+    }
+
+    public function test_team_record_attempt_prevents_submissions_when_rate_limited(): void
+    {
+        $competition = Competition::factory()->running()->create();
+        $team = Team::factory()->create(['competition_id' => $competition->id]);
+        $puzzle = Puzzle::factory()->forTeam($team)->create();
+
+        // Fill up the rate limit
+        for ($i = 0; $i < 5; $i++) {
+            $team->submissions()->create([
+                'puzzle_id' => $puzzle->id,
+                'content' => "Attempt $i",
+                'is_correct' => false,
+            ]);
+        }
+
+        // Try to record another attempt
+        $result = $team->recordAttempt('Another attempt');
+
+        $this->assertFalse($result);
+    }
 }

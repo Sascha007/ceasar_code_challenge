@@ -52,4 +52,14 @@ class TeamFactory extends Factory
             'attempts' => fake()->numberBetween(1, 5),
         ]);
     }
+
+    /**
+     * Set specific number of attempts.
+     */
+    public function withAttempts(int $attempts): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'attempts' => $attempts,
+        ]);
+    }
 }
