@@ -27,6 +27,7 @@ Route::get('/events/competition/{competition}', [StatusController::class, 'event
 
 // Team routes
 Route::get('/t/{team:slug}', [TeamController::class, 'show'])->name('team.show');
+Route::post('/t/{team:slug}/ready', [TeamController::class, 'ready'])->name('team.ready');
 Route::post('/t/{team:slug}/submit', [TeamController::class, 'submit'])->name('team.submit');
 
 // Welcome route

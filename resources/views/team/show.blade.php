@@ -51,7 +51,7 @@
                 <div class="mb-6">
                     <h2 class="text-xl font-semibold mb-2">Deine verschlüsselte Nachricht:</h2>
                     <div class="bg-gray-100 p-4 rounded font-mono break-words">
-                        {{ $team->puzzle->ciphertext }}
+                        {{ $team->puzzle?->ciphertext }}
                     </div>
                 </div>
 
